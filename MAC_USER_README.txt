@@ -1,140 +1,140 @@
-随机宅舞音频生成器 - macOS 自行构建说明
+RPD Audio Generator - macOS Build Guide
 
-因为制作者没有 Mac 电脑，所以 macOS 版本需要你在自己的 Mac 上构建一次。
-构建完成后，以后就可以双击打开，不需要每次都运行命令。
-
-
-一、你需要准备什么
-
-1. 一台 Mac。
-2. Python 3.10 或更新版本。
-3. 本文件夹里的全部文件。
-
-本程序会在当前文件夹里自动创建 .venv_build 虚拟环境，依赖只会安装到 .venv_build，不会污染系统 Python 或 base 环境。
+The creator does not have a Mac, so the macOS version needs to be built once on your own Mac.
+After the build is complete, you can open the app by double-clicking it. You do not need to run commands every time.
 
 
-二、安装 Python
+1. Requirements
 
-如果你的 Mac 没有 Python 3，请打开：
+1. A Mac.
+2. Python 3.10 or newer.
+3. All files in this folder.
+
+The build script creates a .venv_build virtual environment in the current folder. Dependencies are installed only into .venv_build, so your system Python or base environment will not be changed.
+
+
+2. Install Python
+
+If your Mac does not have Python 3, open:
 
 https://www.python.org/downloads/macos/
 
-下载安装最新版 Python 3。
+Download and install the latest Python 3 release.
 
-安装完成后，打开“终端”，输入：
+After installation, open Terminal and run:
 
 python3 --version
 
-如果能看到 Python 版本号，就可以继续。
+If you see a Python version number, you can continue.
 
 
-三、构建 Mac 版本
+3. Build the Mac Version
 
-1. 打开“终端”。
-2. 输入 cd，然后拖拽本文件夹到终端窗口里，再按回车。
-   例子：
-   cd /Users/你的名字/Downloads/mac_source_release
-3. 运行：
+1. Open Terminal.
+2. Type cd, then drag this folder into the Terminal window and press Enter.
+   Example:
+   cd /Users/your-name/Downloads/mac_source_release
+3. Run:
 
 chmod +x build_mac.sh
 ./build_mac.sh
 
-第一次构建会下载依赖，可能需要几分钟。
+The first build will download dependencies and may take a few minutes.
 
 
-四、打开程序
+4. Open the App
 
-构建完成后，查看 dist 文件夹。
+After the build finishes, check the dist folder.
 
-如果里面有：
+If it contains:
 
 RPD_Audio_Generator.app
 
-就双击这个 app。
+double-click the app.
 
-如果里面是：
+If it contains:
 
 RPD_Audio_Generator
 
-就双击它，或在终端运行：
+double-click it, or run this in Terminal:
 
 ./dist/RPD_Audio_Generator
 
-如果 macOS 提示“无法打开，因为无法验证开发者”，请右键点击程序，选择“打开”，再确认打开。
+If macOS says the app cannot be opened because the developer cannot be verified, right-click the app, choose Open, and confirm.
 
 
-五、文件怎么放
+5. Required Files
 
-请把 倒计时.mp3 放在程序运行所在的文件夹里。
+Put 倒计时.mp3 in the folder where the app runs.
 
-本源码包里已经附带了 倒计时.mp3。
+This source package already includes 倒计时.mp3.
 
 
-六、怎么下载歌曲片段
+6. Download Song Clips
 
-1. 打开程序。
-2. 点击“录入新片段”。
-3. 选择 YouTube 或 Bilibili。
-4. 粘贴视频链接。
-   B站分享出来的一整段文字也可以直接粘贴。
-5. 输入时间戳。
-   例子：
+1. Open the app.
+2. Click "录入新片段".
+3. Choose YouTube or Bilibili.
+4. Paste the video link.
+   You can also paste the full text copied from a Bilibili share message.
+5. Enter the timestamp range.
+   Examples:
    0130-0205
    1:30-2:05
    123:45-130:00
-6. 输入歌曲名字。
-7. 点击下载。
+6. Enter the song name.
+7. Click the download button.
 
-下载好的片段会自动保存在 songs 文件夹里。
+Downloaded clips are saved automatically in the songs folder.
 
 
-七、怎么生成随机音频
+7. Generate Random Audio
 
-1. 所有歌曲片段都下载完后，回到首页。
-2. 点击“生成 RPD 音频”。
-3. 软件会先随机生成一份歌单预览。
-4. 如果顺序没问题，点击 OK 开始生成；如果不满意，点击 Cancel 取消，然后重新点“生成 RPD 音频”获得新的随机顺序。
-5. 等提示完成。
+1. After all song clips have been downloaded, return to the home screen.
+2. Click "生成 RPD 音频".
+3. The app will show a randomly shuffled playlist preview.
+4. If the order looks good, click OK to start generation. If not, click Cancel and click "生成 RPD 音频" again to get a new random order.
+5. Wait for the completion message.
 
-生成结果会出现在当前文件夹，文件名类似：
+The final audio will appear in the current folder with a name like:
 
 随机宅舞_20260614_225136.mp3
 
-同时会生成最终歌单，文件名类似：
+The app will also create a final playlist file with a name like:
 
 随机宅舞_20260614_225136_歌单.txt
 
-歌单里会标出每首歌在最终音频里的开始时间。生成时软件会自动做基础音量均衡，并给每首歌片段最后 3 秒加渐弱效果。
+The playlist file shows the start timestamp of each song in the final audio. During generation, the app also applies basic loudness normalization and adds a 3-second fade-out to the end of each song clip.
 
 
-八、Bilibili 下载失败怎么办
+8. Bilibili Download Failures
 
-如果看到 HTTP Error 412、Precondition Failed、需要登录、cookies 之类的报错，说明 B站拒绝了匿名下载。
+If you see errors such as HTTP Error 412, Precondition Failed, login required, or cookies required, Bilibili has rejected anonymous downloading.
 
-解决方法：
+Solution:
 
-1. 用 Chrome 或 Edge 登录 Bilibili。
-2. 安装浏览器插件：Get cookies.txt LOCALLY。
-3. 打开 https://www.bilibili.com/
-4. 点击插件，导出 cookies.txt。
-5. 回到本软件首页。
-6. 点击“选择 B站 cookies.txt”。
-7. 选择刚导出的 cookies.txt。
-8. 再重新下载 B站视频。
+1. Log in to Bilibili with Chrome or Edge.
+2. Install the browser extension "Get cookies.txt LOCALLY".
+3. Open https://www.bilibili.com/
+4. Use the extension to export cookies.txt.
+5. Return to the app home screen.
+6. Click "选择 B站 cookies.txt".
+7. Select the cookies.txt file you just exported.
+8. Try downloading the Bilibili video again.
 
-不要使用别人的 cookies.txt。cookies 是登录凭证，应该只使用自己的。
+Do not use someone else's cookies.txt. Cookies are login credentials, so you should only use your own.
 
 
-九、常见问题
+9. FAQ
 
-1. 构建时报 python3: command not found
-   请先安装 Python 3。
+1. The build says python3: command not found
+   Install Python 3 first.
 
-2. 构建时报网络错误
-   请检查网络，或换一个可以访问 Python 包下载源的网络。
+2. The build shows a network error
+   Check your network connection, or switch to a network that can access Python package downloads.
 
-3. 没有找到倒计时.mp3
-   请把 倒计时.mp3 放到程序运行所在的文件夹里。
+3. The app says it cannot find 倒计时.mp3
+   Put 倒计时.mp3 in the folder where the app runs.
 
-4. 软件报错
-   当前文件夹里会生成 error_log.txt，把这个文件发给制作者排查。
+4. The app shows an error
+   The app will create error_log.txt in the current folder. Send that file to the creator for troubleshooting.

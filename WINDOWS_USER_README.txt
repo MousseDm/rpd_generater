@@ -1,78 +1,87 @@
-随机宅舞音频生成器 - Windows 使用说明
+RPD Audio Generator - Windows User Guide
 
-你只需要双击程序，不需要安装 Python、ffmpeg 或其他代码环境。
+You only need to double-click the program. You do not need to install Python, ffmpeg, or any development tools.
 
 
-一、文件怎么放
+1. Required Files
 
-请把这两个文件放在同一个文件夹里：
+Put these two files in the same folder:
 
 1. RPD_Audio_Generator.exe
 2. 倒计时.mp3
 
-如果你收到的 exe 文件名类似 RPD_Audio_Generator_new_18606.exe，也可以直接用。
+If the exe file you received has a name like RPD_Audio_Generator_new_18606.exe, you can use it directly.
 
 
-二、怎么下载歌曲片段
+2. Download Song Clips
 
-1. 双击打开 exe。
-2. 点击“录入新片段”。
-3. 选择 YouTube 或 Bilibili。
-4. 粘贴视频链接。
-   B站分享出来的一整段文字也可以直接粘贴。
-5. 输入时间戳。
-   例子：
+1. Double-click the exe to open the app.
+2. Click "录入新片段".
+3. Choose YouTube or Bilibili.
+4. Paste the video link.
+   You can also paste the full text copied from a Bilibili share message.
+5. Enter the timestamp range.
+   Examples:
    0130-0205
    1:30-2:05
    123:45-130:00
-6. 输入歌曲名字。
-7. 点击下载。
+6. Enter the song name.
+7. Click the download button.
 
-下载好的片段会自动保存在 songs 文件夹里。
+Downloaded clips are saved automatically in the songs folder.
 
 
-三、怎么生成随机音频
+3. Generate Random Audio
 
-1. 所有歌曲片段都下载完后，回到首页。
-2. 点击“生成 RPD 音频”。
-3. 等提示完成。
+1. After all song clips have been downloaded, return to the home screen.
+2. Click "生成 RPD 音频".
+3. The app will show a randomly shuffled playlist preview.
+4. If the order looks good, click OK to start generation. If not, click Cancel and click "生成 RPD 音频" again to get a new random order.
+5. Wait for the completion message.
 
-生成结果会出现在当前文件夹，文件名类似：
+The final audio will appear in the current folder with a name like:
 
 随机宅舞_20260614_225136.mp3
 
+The app will also create a final playlist file with a name like:
 
-四、Bilibili 下载失败怎么办
+随机宅舞_20260614_225136_歌单.txt
 
-如果看到 HTTP Error 412、Precondition Failed、需要登录、cookies 之类的报错，说明 B站拒绝了匿名下载。
-
-解决方法：
-
-1. 用 Chrome 或 Edge 登录 Bilibili。
-2. 安装浏览器插件：Get cookies.txt LOCALLY。
-3. 打开 https://www.bilibili.com/
-4. 点击插件，导出 cookies.txt。
-5. 回到本软件首页。
-6. 点击“选择 B站 cookies.txt”。
-7. 选择刚导出的 cookies.txt。
-8. 再重新下载 B站视频。
-
-注意：
-不要手动复制 cookie 文本。
-不要把网页另存为 txt。
-需要使用插件导出的 Netscape 格式 cookies.txt。
+The playlist file shows the start timestamp of each song in the final audio. During generation, the app also applies basic loudness normalization and adds a 3-second fade-out to the end of each song clip.
 
 
-五、常见问题
+4. Bilibili Download Failures
 
-1. 没有找到倒计时.mp3
-   请把 倒计时.mp3 放到 exe 同一个文件夹里。
+If you see errors such as HTTP Error 412, Precondition Failed, login required, or cookies required, Bilibili has rejected anonymous downloading.
 
-2. 下载完成但找不到歌曲
-   请看 exe 同级目录下的 songs 文件夹。
+Solution:
 
-3. 生成失败
-   请确认 songs 文件夹里至少有一个 mp3，并且 exe 同级目录下有 倒计时.mp3。
+1. Log in to Bilibili with Chrome or Edge.
+2. Install the browser extension "Get cookies.txt LOCALLY".
+3. Open https://www.bilibili.com/
+4. Use the extension to export cookies.txt.
+5. Return to the app home screen.
+6. Click "选择 B站 cookies.txt".
+7. Select the cookies.txt file you just exported.
+8. Try downloading the Bilibili video again.
 
-4. 软件报错
-   当前文件夹里会生成 error_log.txt，把这个文件发给制作者排查。
+Important:
+
+Do not manually copy cookie text.
+Do not save a web page as a txt file.
+You need the Netscape-format cookies.txt exported by the browser extension.
+
+
+5. FAQ
+
+1. The app says it cannot find 倒计时.mp3
+   Put 倒计时.mp3 in the same folder as the exe.
+
+2. The download finished, but I cannot find the song
+   Check the songs folder next to the exe.
+
+3. Audio generation failed
+   Make sure the songs folder contains at least one mp3 file and that 倒计时.mp3 is in the same folder as the exe.
+
+4. The app shows an error
+   The app will create error_log.txt in the current folder. Send that file to the creator for troubleshooting.
