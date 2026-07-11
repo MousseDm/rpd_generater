@@ -9,7 +9,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from tkinter import BOTH, LEFT, RIGHT, StringVar, Tk, Toplevel, filedialog, messagebox, ttk
+from tkinter import BOTH, LEFT, RIGHT, WORD, StringVar, Text, Tk, Toplevel, filedialog, messagebox, ttk
 
 
 APP_TITLE = "随机宅舞音频生成器"
@@ -173,6 +173,7 @@ def build_ytdlp_args(
         str(ffmpeg),
         "--download-sections",
         f"*{start}-{end}",
+        "--force-keyframes-at-cuts",
         "--no-playlist",
         "--output",
         temp_template,
@@ -253,6 +254,54 @@ def format_playlist_preview(songs: list[Path]) -> str:
     return "\n".join(lines)
 
 
+class PlaylistPreviewDialog(Toplevel):
+    """Scrollable playlist confirmation with buttons that stay on screen."""
+
+    def __init__(self, parent: Tk, songs: list[Path]):
+        super().__init__(parent)
+        self.result = False
+        self.title("确认随机歌单")
+        self.geometry("560x520")
+        self.minsize(420, 300)
+        self.transient(parent)
+
+        container = ttk.Frame(self, padding=12)
+        container.pack(fill=BOTH, expand=True)
+        container.rowconfigure(1, weight=1)
+        container.columnconfigure(0, weight=1)
+        ttk.Label(container, text="本次随机歌单如下：").grid(row=0, column=0, sticky="w", pady=(0, 8))
+
+        text_frame = ttk.Frame(container)
+        text_frame.grid(row=1, column=0, sticky="nsew")
+        text_frame.rowconfigure(0, weight=1)
+        text_frame.columnconfigure(0, weight=1)
+        preview = Text(text_frame, wrap=WORD, height=20)
+        scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=preview.yview)
+        preview.configure(yscrollcommand=scrollbar.set)
+        preview.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        preview.insert("1.0", format_playlist_preview(songs))
+        preview.configure(state="disabled")
+
+        buttons = ttk.Frame(container)
+        buttons.grid(row=2, column=0, sticky="ew", pady=(12, 0))
+        ttk.Button(buttons, text="取消", command=self._cancel).pack(side=RIGHT)
+        ttk.Button(buttons, text="开始生成", command=self._confirm).pack(side=RIGHT, padx=(0, 8))
+
+        self.protocol("WM_DELETE_WINDOW", self._cancel)
+        self.bind("<Escape>", lambda _event: self._cancel())
+        self.bind("<Return>", lambda _event: self._confirm())
+        self.grab_set()
+        self.wait_window()
+
+    def _confirm(self) -> None:
+        self.result = True
+        self.destroy()
+
+    def _cancel(self) -> None:
+        self.destroy()
+
+
 def quote_concat_path(path: Path) -> str:
     return path.resolve().as_posix().replace("'", r"'\''")
 
@@ -275,7 +324,7 @@ def process_song_for_mix(ffmpeg: str, song: Path, output: Path, duration: float)
     fade_duration = min(3.0, max(duration, 0.0))
     fade_start = max(duration - fade_duration, 0.0)
     audio_filter = (
-        "loudnorm=I=-16:TP=-1.5:LRA=11,"
+        "loudnorm=I=-16:TP=-1.5:LRA=7,"
         f"afade=t=out:st={fade_start:.3f}:d={fade_duration:.3f}"
     )
     command = [
@@ -504,13 +553,8 @@ class App(Tk):
             self._generate_failed(str(exc))
             return
 
-        preview = format_playlist_preview(songs)
-        confirmed = messagebox.askokcancel(
-            "确认随机歌单",
-            f"本次随机歌单如下：\n\n{preview}\n\n点击 OK 后开始生成音频；点击 Cancel 会取消本次生成。",
-            parent=self,
-        )
-        if not confirmed:
+        dialog = PlaylistPreviewDialog(self, songs)
+        if not dialog.result:
             self.status.set("已取消生成，可以重新点击生成随机新的歌单。")
             return
 
