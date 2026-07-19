@@ -4,6 +4,7 @@ import os
 import random
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -16,8 +17,37 @@ APP_TITLE = "随机宅舞音频生成器"
 SONG_DIR = Path.cwd() / "songs"
 COUNTDOWN_FILE = Path.cwd() / "倒计时.mp3"
 ERROR_LOG = Path.cwd() / "error_log.txt"
-COOKIES_FILE = Path.cwd() / "cookies.txt"
+
+
+def app_data_dir() -> Path:
+    """Return a per-user directory that remains writable for packaged apps."""
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "RPD Audio Generator"
+    if os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+        return base / "RPD Audio Generator"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "rpd-audio-generator"
+
+
+COOKIES_FILE = app_data_dir() / "cookies.txt"
 BROWSER_COOKIE_SOURCES = ("edge", "chrome", "firefox")
+
+
+def install_cookies_file(source: Path, destination: Path) -> None:
+    """Copy exported cookies into app-owned, user-writable storage."""
+    if source.stat().st_size == 0:
+        raise ValueError("选择的 cookies.txt 是空文件，请从浏览器插件重新导出。")
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary_file = destination.with_suffix(".tmp")
+    try:
+        shutil.copyfile(source, temporary_file)
+        temporary_file.chmod(stat.S_IRUSR | stat.S_IWUSR)
+        temporary_file.replace(destination)
+    except Exception:
+        with contextlib.suppress(OSError):
+            temporary_file.unlink(missing_ok=True)
+        raise
 
 
 def parse_mmss_range(value: str) -> tuple[str, str]:
@@ -163,12 +193,6 @@ def build_ytdlp_args(
         "--extract-audio",
         "--audio-format",
         "mp3",
-        "--user-agent",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36",
-        "--add-headers",
-        "Referer:https://www.bilibili.com/",
-        "--add-headers",
-        "Accept-Language:zh-CN,zh;q=0.9,en;q=0.8",
         "--ffmpeg-location",
         str(ffmpeg),
         "--download-sections",
@@ -197,11 +221,11 @@ def download_segment(url: str, start: str, end: str, song_name: str) -> Path:
     output = SONG_DIR / f"{safe_song_name(song_name)}.mp3"
     temp_template = str(SONG_DIR / f"{safe_song_name(song_name)}.%(ext)s")
 
-    attempts: list[tuple[str, tuple[str, str] | None]] = []
+    # Public videos normally work without login. Let yt-dlp select the correct
+    # current headers for each site, and only fall back to cookies if needed.
+    attempts: list[tuple[str, tuple[str, str] | None]] = [("direct request", None)]
     if COOKIES_FILE.exists():
         attempts.append((f"cookies file: {COOKIES_FILE}", ("file", str(COOKIES_FILE))))
-
-    attempts.append(("direct request", None))
 
     if is_bilibili_url(url):
         for browser in BROWSER_COOKIE_SOURCES:
@@ -522,11 +546,10 @@ class App(Tk):
             import os
 
             os.chdir(directory)
-            global SONG_DIR, COUNTDOWN_FILE, ERROR_LOG, COOKIES_FILE
+            global SONG_DIR, COUNTDOWN_FILE, ERROR_LOG
             SONG_DIR = Path.cwd() / "songs"
             COUNTDOWN_FILE = Path.cwd() / "倒计时.mp3"
             ERROR_LOG = Path.cwd() / "error_log.txt"
-            COOKIES_FILE = Path.cwd() / "cookies.txt"
             self.status.set(f"当前工作目录：{Path.cwd()}")
 
     def choose_cookies(self) -> None:
@@ -538,10 +561,15 @@ class App(Tk):
         if not source:
             return
 
+        source_path = Path(source)
         try:
-            shutil.copyfile(source, COOKIES_FILE)
+            install_cookies_file(source_path, COOKIES_FILE)
         except Exception as exc:
-            messagebox.showerror("保存 cookies 失败", str(exc), parent=self)
+            messagebox.showerror(
+                "保存 cookies 失败",
+                f"无法把 cookies 保存到应用的用户目录：\n{COOKIES_FILE}\n\n{exc}",
+                parent=self,
+            )
             return
 
         self.status.set(f"已保存 cookies：{COOKIES_FILE}")

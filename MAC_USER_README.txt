@@ -7,7 +7,7 @@ After the build is complete, you can open the app by double-clicking it. You do 
 1. Requirements
 
 1. A Mac.
-2. Python 3.10 or newer.
+2. Python 3.11 or newer.
 3. All files in this folder.
 
 The build script creates a .venv_build virtual environment in the current folder. Dependencies are installed only into .venv_build, so your system Python or base environment will not be changed.
