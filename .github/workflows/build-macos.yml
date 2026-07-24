@@ -64,3 +64,29 @@ jobs:
           path: RPD_Audio_Generator_macOS_${{ matrix.label }}.zip
           archive: false
           retention-days: 14
+
+  publish:
+    name: Publish downloadable Mac apps
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download both Mac apps
+        uses: actions/download-artifact@v8
+        with:
+          pattern: RPD_Audio_Generator_macOS_*
+          path: release
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la release
+          gh release create "macos-build-${GITHUB_RUN_NUMBER}" \
+            release/*.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "RPD Audio Generator macOS build ${GITHUB_RUN_NUMBER}" \
+            --notes "Standalone macOS apps. Choose Apple-Silicon for M1/M2/M3/M4 Macs, or Intel for Intel Macs. The apps are ad-hoc signed and not notarized; on first launch, right-click the app and choose Open."
