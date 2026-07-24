@@ -36,8 +36,9 @@ Downloaded clips are saved automatically in the songs folder.
 1. After all song clips have been downloaded, return to the home screen.
 2. Click "生成 RPD 音频".
 3. The app will show a randomly shuffled playlist preview.
-4. If the order looks good, click OK to start generation. If not, click Cancel and click "生成 RPD 音频" again to get a new random order.
-5. Wait for the completion message.
+4. Drag any song up or down to change its position. You can also select a song and use the Up or Down button.
+5. When the order looks good, click "开始生成". Click Cancel if you want to return without generating.
+6. Wait for the completion message.
 
 The final audio will appear in the current folder with a name like:
 

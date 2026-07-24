@@ -5,7 +5,7 @@ A small desktop tool for collecting dance-song audio clips, shuffling them into 
 ## Features
 
 - Download timestamped audio clips from YouTube or Bilibili.
-- Shuffle the song order before generation and let the user confirm the playlist first.
+- Shuffle the song order before generation, then let the user drag songs into the desired order before confirming.
 - Generate a final MP3 and a final playlist text file with each song's start timestamp.
 - Normalize every song clip to a consistent perceived loudness during generation.
 - Add a 3-second fade-out at the end of each song clip.

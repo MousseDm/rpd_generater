@@ -56,7 +56,7 @@ if exist "dist\RPD_Audio_Generator.exe" (
     set "APP_NAME=RPD_Audio_Generator_new_%RANDOM%"
     echo Existing dist\RPD_Audio_Generator.exe found. Building %APP_NAME%.exe instead.
 )
-"%PY%" -m PyInstaller --noconfirm --onefile --windowed --name "%APP_NAME%" --workpath "%BUILD_WORK%" --specpath "%BUILD_WORK%" --collect-all yt_dlp --collect-all imageio_ffmpeg app.py
+"%PY%" -m PyInstaller --noconfirm --onefile --windowed --name "%APP_NAME%" --workpath "%BUILD_WORK%" --specpath "%BUILD_WORK%" --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg app.py
 if errorlevel 1 goto failed
 
 echo.

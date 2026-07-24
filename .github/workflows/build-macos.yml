@@ -1,0 +1,66 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/macos-standalone-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            label: Apple-Silicon
+          - runner: macos-15-intel
+            label: Intel
+
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build self-contained app
+        shell: bash
+        run: |
+          NODE_PATH="$(command -v node)"
+          python -m PyInstaller \
+            --noconfirm \
+            --clean \
+            --onefile \
+            --windowed \
+            --name "RPD_Audio_Generator" \
+            --osx-bundle-identifier "com.moussedm.rpdaudiogenerator" \
+            --collect-all yt_dlp \
+            --collect-all yt_dlp_ejs \
+            --collect-all imageio_ffmpeg \
+            --add-data "倒计时.mp3:." \
+            --add-binary "$NODE_PATH:." \
+            app.py
+          codesign --force --deep --sign - "dist/RPD_Audio_Generator.app"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/RPD_Audio_Generator.app" \
+            "RPD_Audio_Generator_macOS_${{ matrix.label }}.zip"
+
+      - name: Upload app
+        uses: actions/upload-artifact@v7
+        with:
+          path: RPD_Audio_Generator_macOS_${{ matrix.label }}.zip
+          archive: false
+          retention-days: 14
